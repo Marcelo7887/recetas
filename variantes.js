@@ -125,8 +125,56 @@
   ].forEach(([n, q, c]) => nueva(l + " guisados con " + n, "comer", 50, "potaje guiso cuchara legumbre " + l.toLowerCase().slice(0, -1) + " " + c, "legume stew",
     "800 g de " + l.toLowerCase() + " cocidos; " + q + "; 1 cebolla; 2 ajos; 1 tomate; pimentón, laurel y sal",
     "Sofríe cebolla, ajo y tomate; Añade " + n + " con el pimentón y cubre con agua; Cuece hasta que esté bien hecho; Añade las legumbres y cuece 10 minutos")));
+  // Dos ingredientes: así se encuentra "pollo espárragos", "gambas calabacín"...
+  // [nombre, cantidad, palabras para buscar, cómo prepararlo]
+  const PRINCIPAL = [
+    ["pollo","300 g de pollo","pollo","Dora el pollo en dados hasta que esté bien hecho"],
+    ["pavo","300 g de pavo","pavo","Dora el pavo en dados hasta que esté bien hecho"],
+    ["carne picada","300 g de carne picada","carne picada","Sofríe la carne picada hasta que no quede rosa"],
+    ["jamón","120 g de jamón","jamon","Trocea el jamón y saltéalo un momento"],
+    ["bacon","150 g de bacon","bacon panceta","Dora el bacon en tiras"],
+    ["chorizo","150 g de chorizo","chorizo","Dora el chorizo en rodajas"],
+    ["gambas","250 g de gambas peladas","gamba marisco","Saltea las gambas 2 minutos y resérvalas"],
+    ["atún","2 latas de atún","atun","Escurre el atún y añádelo al final"],
+    ["salmón","250 g de salmón","salmon pescado","Marca el salmón en dados y resérvalo"],
+    ["bacalao","250 g de bacalao desalado","bacalao pescado","Desmiga el bacalao y rehógalo 3 minutos"],
+    ["calamares","300 g de calamares","calamar marisco","Saltea los calamares troceados hasta que estén tiernos"]
+  ];
+  const VERDURA = [
+    ["champiñones","250 g de champiñones","champiñon seta"],["calabacín","1 calabacín","calabacin"],
+    ["espárragos","1 manojo de espárragos","esparrago"],["espinacas","200 g de espinacas","espinaca"],
+    ["pimientos","2 pimientos","pimiento"],["brócoli","1 brócoli pequeño","brocoli"],
+    ["berenjena","1 berenjena","berenjena"],["cebolla","2 cebollas","cebolla"],
+    ["tomate","3 tomates","tomate"],["zanahoria","2 zanahorias","zanahoria"],
+    ["guisantes","200 g de guisantes","guisante"],["alcachofas","4 alcachofas limpias","alcachofa"],
+    ["puerro","2 puerros","puerro"],["calabaza","300 g de calabaza","calabaza"]
+  ];
+  const PAREJAS = [];
+  PRINCIPAL.forEach(a => VERDURA.forEach(b => PAREJAS.push([a, b])));
+  VERDURA.forEach((a, i) => VERDURA.slice(i + 1).forEach(b =>
+    PAREJAS.push([[a[0], a[1], a[2], "Cocina " + a[0] + " en trozos hasta que esté en su punto"], b])));
+
+  PAREJAS.forEach(([[a, qa, ca, prep], [b, qb, cb]]) => {
+    const nombre = " " + a + " y " + b, claves = ca + " " + cb + " ", ing = qa + "; " + qb + "; ";
+    const verdura = "Cocina " + b + " en trozos pequeños con un poco de aceite hasta que esté tierno";
+    nueva("Pasta con" + nombre, AMBOS, 30, claves + "pasta macarron espagueti", "pasta dish",
+      ing + "350 g de pasta; aceite y sal", ["Cuece la pasta", verdura, prep, "Mezcla todo con la pasta"].join("; "));
+    nueva("Arroz con" + nombre, "comer", 40, claves + "arroz", "rice dish",
+      ing + "320 g de arroz; 900 ml de caldo; aceite y sal", [verdura, prep, "Junta todo, añade el arroz y el caldo caliente", "Cuece 18 minutos y deja reposar 5"].join("; "));
+    nueva("Revuelto de" + nombre, "cenar", 20, claves + "revuelto huevo", "scrambled eggs",
+      ing + "5 huevos; aceite y sal", [verdura, prep, "Junta todo, añade los huevos batidos y remueve hasta que cuajen"].join("; "));
+    nueva("Quiche de" + nombre, "cenar", 55, claves + "quiche tarta huevo nata horno", "quiche",
+      ing + "1 masa quebrada; 3 huevos; 200 ml de nata; queso rallado", [verdura, prep, "Reparte sobre la masa y cubre con huevo, nata y queso", "Hornea a 180 °C unos 35 minutos"].join("; "));
+  });
+
   RECETAS.forEach(r => r.nombre = r.nombre.replace(/^(Lentejas|Alubias) guisados/, "$1 guisadas")
     .replace(/^(Gambas|Sardinas) frito$/, "$1 fritas").replace(/^(Calamares|Boquerones) frito$/, "$1 fritos")
     .replace(/^(Costillas|Albóndigas|Salchichas) guisado/, "$1 guisadas").replace(/^(Costillas|Albóndigas|Salchichas) encebollado/, "$1 encebolladas")
     .replace(/^Carrillada (guisad|encebollad)o/, "Carrillada $1a"));
+  // Quita nombres repetidos
+  const vistos = new Set();
+  for (let n = 0; n < RECETAS.length; n++) {
+    const clave = RECETAS[n].nombre.toLowerCase();
+    if (vistos.has(clave)) RECETAS.splice(n--, 1); else vistos.add(clave);
+  }
 })();
