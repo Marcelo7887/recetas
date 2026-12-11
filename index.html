@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mis recetas</title>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header>
+  <h1>¿Qué comemos hoy?</h1>
+  <form id="buscador">
+    <input id="texto" placeholder="Ej: pollo patatas, potaje..." autocomplete="off">
+    <button>Buscar</button>
+  </form>
+  <nav>
+    <button class="filtro activo" data-m="todo">Todo</button>
+    <button class="filtro" data-m="comer">Comer</button>
+    <button class="filtro" data-m="cenar">Cenar</button>
+  </nav>
+</header>
+<main>
+  <p id="aviso"></p>
+  <div id="lista"></div>
+</main>
+<dialog id="ficha"></dialog>
+<script src="recetas.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
