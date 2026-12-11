@@ -109,3 +109,4 @@ document.querySelectorAll(".filtro").forEach(b => b.onclick = () => {
   pintar();
 });
 pintar();
+$("total").textContent = RECETAS.length + " recetas";
