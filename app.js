@@ -29,11 +29,12 @@ function buscarFoto(r) {
     const propia = new Image();
     propia.onload = () => ok({ url: propia.src });
     propia.onerror = () => {
-      const api = "https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=1&prop=imageinfo&iiprop=url&iiurlwidth=640&gsrsearch=" + encodeURIComponent("filetype:bitmap " + r.foto);
-      fetch(api).then(x => x.json()).then(d => {
+      const api = "https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=1&prop=imageinfo&iiprop=url&iiurlwidth=640&gsrsearch=";
+      const pedir = q => fetch(api + encodeURIComponent("filetype:bitmap " + q)).then(x => x.json()).then(d => {
         const i = Object.values(d.query.pages)[0].imageinfo[0];
-        ok({ url: i.thumburl, fuente: i.descriptionurl });
-      }).catch(() => ok(null));
+        return { url: i.thumburl, fuente: i.descriptionurl };
+      });
+      pedir(r.foto).catch(() => pedir(r.foto2 || r.foto)).then(ok).catch(() => ok(null));
     };
     propia.src = "fotos/" + r.id + ".jpg";
   });
@@ -59,25 +60,46 @@ function abrir(r) {
   d.showModal();
 }
 
+// Las fotos se piden solo cuando la tarjeta se ve en pantalla
+const alVer = new IntersectionObserver(vistas => vistas.forEach(v => {
+  if (!v.isIntersecting) return;
+  alVer.unobserve(v.target);
+  ponerFoto(v.target.querySelector(".foto"), v.target.receta);
+}));
+const TANDA = 36;
+
 function pintar() {
   const texto = $("texto").value.trim();
   const { exactas, parecidas } = buscar(texto);
   const lista = exactas.length ? exactas : parecidas;
   $("lista").innerHTML = "";
   $("aviso").innerHTML = "";
-  if (texto && !exactas.length) {
+  if (texto) {
     const web = "https://www.google.com/search?q=" + encodeURIComponent("receta " + texto);
-    $("aviso").innerHTML = (lista.length ? "No tengo una con todo eso. Estas se parecen. " : "No tengo ninguna todavía. ") +
+    $("aviso").innerHTML = (exactas.length ? `${exactas.length} recetas. ` : lista.length ? "No tengo una con todo eso. Estas se parecen. " : "No tengo ninguna todavía. ") +
       `<a href="${web}" target="_blank">Buscar en internet</a>`;
   }
-  lista.forEach(r => {
+  $("mas")?.remove();
+  mostrar(lista, 0);
+}
+
+function mostrar(lista, desde) {
+  lista.slice(desde, desde + TANDA).forEach(r => {
     const b = document.createElement("button");
     b.className = "tarjeta";
     b.innerHTML = `<div class="foto">🍽️</div><h3>${r.nombre}</h3><p>⏱️ ${r.min} min</p>`;
     b.onclick = () => abrir(r);
     $("lista").appendChild(b);
-    ponerFoto(b.querySelector(".foto"), r);
+    b.receta = r;
+    alVer.observe(b);
   });
+  if (lista.length > desde + TANDA) {
+    const mas = document.createElement("button");
+    mas.id = "mas";
+    mas.textContent = "Ver más recetas";
+    mas.onclick = () => { mas.remove(); mostrar(lista, desde + TANDA); };
+    $("lista").after(mas);
+  }
 }
 
 $("buscador").onsubmit = e => { e.preventDefault(); pintar(); };
